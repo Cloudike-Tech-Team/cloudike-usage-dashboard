@@ -1,5 +1,5 @@
 import { el, toast, mapDbError, option } from '../ui.js';
-import { buildSeries, filterByWeeks, latestRowsByCompany } from '../lib/series.js';
+import { buildSeries, filterByWeeks, latestRowsByCompany, cycleStarts } from '../lib/series.js';
 import { formatGb, formatQuota, formatInt } from '../lib/units.js';
 import { weekRangeText, formatDateKo } from '../lib/week.js';
 import { renderLineChart, datasetColors } from '../charts.js';
@@ -53,7 +53,7 @@ export async function mount(root, ctx) {
       el('label', { class: 'period' }, '기간', periodSel)),
     el('div', { class: 'chip-row' }, el('span', { class: 'hint', text: '기업 선택' }), chips, allBtn),
     el('div', { class: 'chart-card' }, el('div', { class: 'chart-head' }, el('h3', { text: '사용량' }), el('span', { class: 'hint', text: 'GB · 주차별' })), el('div', { class: 'chart-body' }, usageCanvas)),
-    el('div', { class: 'chart-card' }, el('div', { class: 'chart-head' }, el('h3', { text: '트래픽' }), el('span', { class: 'hint', text: 'GB · 주차별' })), el('div', { class: 'chart-body' }, trafficCanvas)),
+    el('div', { class: 'chart-card' }, el('div', { class: 'chart-head' }, el('h3', { text: '트래픽' }), el('span', { class: 'hint', text: 'GB · 월 누적 · 매월 1일 초기화' })), el('div', { class: 'chart-body' }, trafficCanvas)),
     el('h2', { class: 'section-title', text: '기업별 최신 주차 요약' }),
     cards,
   );
@@ -74,7 +74,8 @@ export async function mount(root, ctx) {
     const selectedCompanies = companies.filter((c) => state.selected.has(c.company_id));
     const rows = filterByWeeks(weeklyRes.data || [], state.weeks);
     renderLineChart(usageCanvas, buildSeries(rows, selectedCompanies, 'usage_gb'), { unit: 'GB', colorOf });
-    renderLineChart(trafficCanvas, buildSeries(rows, selectedCompanies, 'traffic_gb'), { unit: 'GB', colorOf });
+    const traffic = buildSeries(rows, selectedCompanies, 'traffic_gb');
+    renderLineChart(trafficCanvas, traffic, { unit: 'GB', colorOf, cycles: cycleStarts(traffic.weekStarts) });
     renderCards(weeklyRes.data || [], selectedCompanies);
   }
 

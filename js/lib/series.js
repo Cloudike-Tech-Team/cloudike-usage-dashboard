@@ -31,3 +31,14 @@ export function latestRowsByCompany(rows) {
   }
   return m;
 }
+
+// 월 단위로 초기화되는 지표(트래픽)의 주기 시작점. 수집일(그 주 금요일)이 새 달에 들어간 주를 반환한다.
+export function cycleStarts(weekStarts) {
+  const monthOf = (w) => addDays(w, 4).slice(0, 7);
+  const out = [];
+  for (let i = 1; i < weekStarts.length; i++) {
+    const m = monthOf(weekStarts[i]);
+    if (m !== monthOf(weekStarts[i - 1])) out.push({ index: i, label: `${Number(m.slice(5))}월` });
+  }
+  return out;
+}

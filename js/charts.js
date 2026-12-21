@@ -15,23 +15,50 @@ function cssVar(name, fallback) {
   return v || fallback;
 }
 
-export function renderLineChart(canvas, series, { unit, colorOf }) {
+// 주기 경계(월 초기화)마다 세로 점선과 "M월" 표시
+const cycleDivider = {
+  id: 'cycleDivider',
+  afterDatasetsDraw(chart, _args, opts) {
+    const marks = opts?.marks;
+    if (!marks?.length) return;
+    const { ctx, chartArea: a, scales: { x } } = chart;
+    ctx.save();
+    ctx.strokeStyle = opts.color; ctx.fillStyle = opts.color;
+    ctx.setLineDash([4, 4]); ctx.lineWidth = 1;
+    ctx.font = '11px system-ui, sans-serif'; ctx.textBaseline = 'top';
+    for (const m of marks) {
+      const px = (x.getPixelForValue(m.index - 1) + x.getPixelForValue(m.index)) / 2;
+      ctx.beginPath(); ctx.moveTo(px, a.top); ctx.lineTo(px, a.bottom); ctx.stroke();
+      ctx.fillText(m.label, px + 4, a.top + 2);
+    }
+    ctx.restore();
+  },
+};
+
+// cycles: [{ index, label }] — 주어지면 그 지점에서 선을 끊는다(값이 초기화되는 지표용).
+export function renderLineChart(canvas, series, { unit, colorOf, cycles = [] }) {
   if (canvas._chart) canvas._chart.destroy();
   const nf = new Intl.NumberFormat('ko-KR', { maximumFractionDigits: 2 });
   const muted = cssVar('--muted', '#6b7280');
   const grid = cssVar('--border', '#e3e6ea');
   const surface = cssVar('--surface', '#ffffff');
+  const breakAt = new Set(cycles.map((c) => c.index));
   canvas._chart = new window.Chart(canvas, {
     type: 'line',
+    plugins: [cycleDivider],
     data: {
       labels: series.labels,
       datasets: series.datasets.map((d, i) => {
         const color = (colorOf && colorOf.get(d.companyId)) || datasetColors(i);
+        // 앞뒤 어느 쪽과도 선으로 이어지지 않는 점은 보이도록 점을 찍는다
+        const linked = (a, b) => a >= 0 && b < d.data.length && d.data[a] != null && d.data[b] != null && !breakAt.has(b);
+        const radius = (c) => (d.data[c.dataIndex] != null && !linked(c.dataIndex - 1, c.dataIndex) && !linked(c.dataIndex, c.dataIndex + 1) ? 3 : 0);
         return {
           label: d.label, data: d.data, borderColor: color, backgroundColor: color,
           // monotone: 급등 직후 소폭 증가 구간에서 곡선이 실제 값 위로 솟았다 내려와 감소처럼 보이지 않도록(오버슈트 방지)
           spanGaps: false, cubicInterpolationMode: 'monotone', borderWidth: 2,
-          pointRadius: 0, pointHoverRadius: 4, pointHitRadius: 12, pointBorderColor: surface, pointBorderWidth: 2,
+          segment: { borderColor: (c) => (breakAt.has(c.p1DataIndex) ? 'transparent' : undefined) },
+          pointRadius: radius, pointHoverRadius: 4, pointHitRadius: 12, pointBorderColor: surface, pointBorderWidth: 2,
         };
       }),
     },
@@ -40,6 +67,7 @@ export function renderLineChart(canvas, series, { unit, colorOf }) {
       interaction: { mode: 'index', intersect: false },
       layout: { padding: { top: 4, right: 8 } },
       plugins: {
+        cycleDivider: { marks: cycles, color: muted },
         title: { display: false },
         legend: {
           position: 'top', align: 'end',
