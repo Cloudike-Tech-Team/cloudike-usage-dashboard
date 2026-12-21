@@ -94,6 +94,13 @@ export async function mount(root, ctx) {
     ].filter(Boolean));
   }
 
+  function metric(name, value, sub, extra = '') {
+    return el('div', { class: `metric ${extra}`.trim() },
+      el('div', { class: 'k', text: name }),
+      el('div', { class: 'v', text: value }),
+      el('div', { class: 'hint', text: sub }));
+  }
+
   function renderCards(allRows, selectedCompanies) {
     const latest = latestRowsByCompany(allRows);
     cards.replaceChildren(...selectedCompanies.map((c) => {
@@ -103,9 +110,11 @@ export async function mount(root, ctx) {
       return el('div', { class: 'stat' },
         title,
         el('div', { class: 'hint', text: `${r.week_label} (${weekRangeText(r.week_start)})` }),
-        el('div', { class: 'value', text: formatGb(r.usage_gb) }),
-        el('div', { class: 'hint', text: `총 ${formatInt(r.total_users)}명 · 활성 ${formatInt(r.active_users)}명` }),
-        el('div', { class: 'hint', text: `트래픽 ${formatGb(r.traffic_gb)} · 제공량 ${formatQuota(r.quota_gb)}` }),
+        el('div', { class: 'metrics' },
+          metric('사용량', formatGb(r.usage_gb), `제공량 ${formatQuota(r.quota_gb)}`),
+          metric('트래픽', formatGb(r.traffic_gb), '월 누적'),
+          metric('사용자', `${formatInt(r.total_users)}명`, `활성 ${formatInt(r.active_users)}명`, 'wide'),
+        ),
       );
     }));
   }

@@ -192,7 +192,7 @@ dialog::backdrop { background: rgba(0, 0, 0, .4); }
 .content { padding: 16px; max-width: 1400px; margin: 0 auto; display: grid; gap: 16px; }
 .toolbar { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: end; }
 .toolbar label { min-width: 160px; }
-.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); gap: 12px; }
 .stat { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 12px; }
 .stat .label { color: var(--muted); font-size: 12px; }
 .stat .value { font-size: 20px; font-weight: 600; margin-top: 4px; }
@@ -277,6 +277,12 @@ textarea.paste { min-height: 220px; font-family: ui-monospace, SFMono-Regular, M
 .stat .label { display: flex; align-items: center; gap: 7px; color: var(--text); font-weight: 600; font-size: 13px; }
 .stat .value { font-size: 22px; font-weight: 600; letter-spacing: -0.01em; margin-top: 6px; font-variant-numeric: tabular-nums; }
 .stat .hint + .value, .stat .value + .hint { margin-top: 4px; }
+.stat .metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
+.stat .metric { min-width: 0; }
+.stat .metric.wide { grid-column: 1 / -1; }
+.stat .metric .k { font-size: 11px; font-weight: 600; color: var(--muted); }
+.stat .metric .v { font-size: 17px; font-weight: 600; margin-top: 2px; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stat .metric .hint { margin-top: 1px; }
 
 /* 주차별 데이터: 단일 선택 기업 칩 (선택 = 채움, 나머지 = 기본) */
 .company-chips.single .company-chip[aria-pressed="false"] { color: var(--text); background: var(--surface); border-style: solid; }
