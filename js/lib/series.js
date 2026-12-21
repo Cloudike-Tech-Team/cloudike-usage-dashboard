@@ -42,3 +42,24 @@ export function cycleStarts(weekStarts) {
   }
   return out;
 }
+
+// 월 누적 지표(트래픽)는 매월 1일 0에서 시작하므로, 각 달의 첫 수집 주 앞에 "M월 1일 = 0" 지점을 끼워 넣어
+// 선이 0에서 출발하게 한다. 반환하는 cycles의 index는 끼워 넣은 0 지점(그 앞에서 선을 끊는다).
+export function withCycleZeros(series) {
+  const friday = (w) => addDays(w, 4);
+  const breaks = new Set(cycleStarts(series.weekStarts).map((c) => c.index));
+  const weekStarts = [], labels = [], resets = [], cycles = [];
+  const datasets = series.datasets.map((d) => ({ ...d, data: [] }));
+  series.weekStarts.forEach((w, i) => {
+    const fri = friday(w);
+    if (breaks.has(i) || (i === 0 && Number(fri.slice(8)) <= 7)) {
+      const month = Number(fri.slice(5, 7));
+      if (breaks.has(i)) cycles.push({ index: weekStarts.length, label: `${month}월` });
+      weekStarts.push(`${fri.slice(0, 8)}01`); labels.push(`${month}월 1일`); resets.push(true);
+      datasets.forEach((d, k) => d.data.push(series.datasets[k].data[i] == null ? null : 0));
+    }
+    weekStarts.push(w); labels.push(series.labels[i]); resets.push(false);
+    datasets.forEach((d, k) => d.data.push(series.datasets[k].data[i]));
+  });
+  return { series: { weekStarts, labels, datasets, resets }, cycles };
+}

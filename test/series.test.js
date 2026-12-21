@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { filterByWeeks, buildSeries, latestRowsByCompany, cycleStarts } from '../js/lib/series.js';
+import { filterByWeeks, buildSeries, latestRowsByCompany, cycleStarts, withCycleZeros } from '../js/lib/series.js';
 
 const rows = [
   { company_id: 1, week_start: '2026-09-28', week_label: '2026년 10월 1주차', usage_gb: 100, traffic_gb: 5 },
@@ -41,4 +41,19 @@ test('cycleStarts marks weeks whose Friday collection falls in a new month', () 
   assert.deepEqual(cycleStarts(['2026-07-27', '2026-08-03']), [{ index: 1, label: '8월' }]);
   assert.deepEqual(cycleStarts([]), []);
   assert.deepEqual(cycleStarts(['2026-12-07']), []);
+});
+
+test('withCycleZeros inserts a month-start 0 point before each new month (and at a first-week start)', () => {
+  // 11/2(금 11/6: 11월 첫 수집) · 11/9 · 11/30(금 12/4: 새 달)
+  const s = { weekStarts: ['2026-11-02', '2026-11-09', '2026-11-30'], labels: ['a', 'b', 'c'],
+    datasets: [{ companyId: 1, label: 'A', data: [1000, 1500, 300] }, { companyId: 2, label: 'B', data: [5, 8, null] }] };
+  const { series, cycles } = withCycleZeros(s);
+  assert.deepEqual(series.weekStarts, ['2026-11-01', '2026-11-02', '2026-11-09', '2026-12-01', '2026-11-30']);
+  assert.deepEqual(series.labels, ['11월 1일', 'a', 'b', '12월 1일', 'c']);
+  assert.deepEqual(series.resets, [true, false, false, true, false]);
+  assert.deepEqual(series.datasets[0].data, [0, 1000, 1500, 0, 300]);
+  assert.deepEqual(series.datasets[1].data, [0, 5, 8, null, null]);
+  assert.deepEqual(cycles, [{ index: 3, label: '12월' }]);
+  // 범위가 달 중간에서 시작하면 앞에 0을 넣지 않는다(그 달 1일이 범위 밖)
+  assert.equal(withCycleZeros({ weekStarts: ['2026-11-16'], labels: ['x'], datasets: [] }).series.labels.length, 1);
 });

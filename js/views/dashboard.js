@@ -1,5 +1,5 @@
 import { el, toast, mapDbError, option } from '../ui.js';
-import { buildSeries, filterByWeeks, latestRowsByCompany, cycleStarts } from '../lib/series.js';
+import { buildSeries, filterByWeeks, latestRowsByCompany, withCycleZeros } from '../lib/series.js';
 import { formatGb, formatQuota, formatInt } from '../lib/units.js';
 import { weekRangeText, formatDateKo } from '../lib/week.js';
 import { renderLineChart, datasetColors } from '../charts.js';
@@ -74,8 +74,8 @@ export async function mount(root, ctx) {
     const selectedCompanies = companies.filter((c) => state.selected.has(c.company_id));
     const rows = filterByWeeks(weeklyRes.data || [], state.weeks);
     renderLineChart(usageCanvas, buildSeries(rows, selectedCompanies, 'usage_gb'), { unit: 'GB', colorOf });
-    const traffic = buildSeries(rows, selectedCompanies, 'traffic_gb');
-    renderLineChart(trafficCanvas, traffic, { unit: 'GB', colorOf, cycles: cycleStarts(traffic.weekStarts) });
+    const traffic = withCycleZeros(buildSeries(rows, selectedCompanies, 'traffic_gb'));
+    renderLineChart(trafficCanvas, traffic.series, { unit: 'GB', colorOf, cycles: traffic.cycles });
     renderCards(weeklyRes.data || [], selectedCompanies);
   }
 

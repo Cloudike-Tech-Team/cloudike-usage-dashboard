@@ -77,7 +77,11 @@ export function renderLineChart(canvas, series, { unit, colorOf, cycles = [] }) 
           backgroundColor: cssVar('--text', '#1c2024'), titleFont: { weight: '600' }, padding: 10, boxPadding: 4, usePointStyle: true,
           callbacks: {
             label: (c) => ` ${c.dataset.label}  ${c.parsed.y == null ? '-' : nf.format(c.parsed.y) + ' ' + unit}`,
-            title: (items) => items.length ? `${series.labels[items[0].dataIndex]} (${series.weekStarts[items[0].dataIndex]}~)` : '',
+            title: (items) => {
+              if (!items.length) return '';
+              const i = items[0].dataIndex;
+              return series.resets?.[i] ? `${series.labels[i]} (월 초기화)` : `${series.labels[i]} (${series.weekStarts[i]}~)`;
+            },
           },
         },
       },
@@ -85,7 +89,12 @@ export function renderLineChart(canvas, series, { unit, colorOf, cycles = [] }) 
         x: {
           grid: { display: false }, border: { color: grid },
           ticks: { color: muted, font: { size: 11 }, maxRotation: 0, autoSkip: true, autoSkipPadding: 16,
-            callback: (v, i) => shortWeekLabel(series.labels[i], i > 0 ? series.labels[i - 1] : null) },
+            callback: (v, i) => {
+              if (series.resets?.[i]) return series.labels[i];
+              let p = i - 1;
+              while (p >= 0 && series.resets?.[p]) p--;
+              return shortWeekLabel(series.labels[i], p >= 0 ? series.labels[p] : null);
+            } },
         },
         y: {
           // 최댓값 위로 여유를 둬 가장 높은 선이 차트 천장(및 "M월" 표시)에 붙지 않도록
