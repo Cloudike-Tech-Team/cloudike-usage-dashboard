@@ -19,15 +19,28 @@ export async function mount(root, ctx) {
 
   // 기업 선택: 토글 칩. on = 색 점 + 진한 글자, off = 회색(차트·카드에서 제외). 색은 기업 순서로 고정해 차트와 맞춘다.
   const colorOf = new Map(companies.map((c, i) => [c.company_id, datasetColors(i)]));
-  const chips = el('div', { class: 'company-chips' }, ...companies.map((c) => el('button', {
+  const chipBtns = companies.map((c) => el('button', {
     type: 'button', class: 'company-chip', 'aria-pressed': state.selected.has(c.company_id) ? 'true' : 'false',
     onClick: (e) => {
       const on = !state.selected.has(c.company_id);
       on ? state.selected.add(c.company_id) : state.selected.delete(c.company_id);
       e.currentTarget.setAttribute('aria-pressed', on ? 'true' : 'false');
+      syncAllBtn();
       load();
     },
-  }, el('span', { class: 'dot', style: `--c:${colorOf.get(c.company_id)}` }), el('span', { class: 'name', text: c.name }), el('span', { class: 'id', text: `#${c.company_id}` }))));
+  }, el('span', { class: 'dot', style: `--c:${colorOf.get(c.company_id)}` }), el('span', { class: 'name', text: c.name }), el('span', { class: 'id', text: `#${c.company_id}` })));
+  const chips = el('div', { class: 'company-chips' }, ...chipBtns);
+  // 하나라도 선택돼 있으면 "전체 해제", 아무것도 없으면 "전체 선택"
+  const allBtn = el('button', { type: 'button', class: 'btn ghost chip-all', onClick: () => {
+    const clear = state.selected.size > 0;
+    state.selected.clear();
+    if (!clear) companies.forEach((c) => state.selected.add(c.company_id));
+    chipBtns.forEach((b, i) => b.setAttribute('aria-pressed', state.selected.has(companies[i].company_id) ? 'true' : 'false'));
+    syncAllBtn();
+    load();
+  } });
+  function syncAllBtn() { allBtn.textContent = state.selected.size > 0 ? '전체 해제' : '전체 선택'; }
+  syncAllBtn();
   const periodSel = el('select', { onChange: (e) => { state.weeks = Number(e.target.value); load(); } },
     ...PERIODS.map(([w, t]) => option(String(w), t, w === state.weeks)));
   const runBox = el('div', { class: 'run-status' }, el('span', { class: 'label', text: '최근 자동 수집' }), el('span', { class: 'value muted', text: '…' }));
@@ -38,7 +51,7 @@ export async function mount(root, ctx) {
     el('div', { class: 'page-head' },
       el('div', {}, el('h2', { text: '대시보드' }), runBox),
       el('label', { class: 'period' }, '기간', periodSel)),
-    el('div', { class: 'chip-row' }, el('span', { class: 'hint', text: '기업 선택' }), chips),
+    el('div', { class: 'chip-row' }, el('span', { class: 'hint', text: '기업 선택' }), chips, allBtn),
     el('div', { class: 'chart-card' }, el('div', { class: 'chart-head' }, el('h3', { text: '사용량' }), el('span', { class: 'hint', text: 'GB · 주차별' })), el('div', { class: 'chart-body' }, usageCanvas)),
     el('div', { class: 'chart-card' }, el('div', { class: 'chart-head' }, el('h3', { text: '트래픽' }), el('span', { class: 'hint', text: 'GB · 주차별' })), el('div', { class: 'chart-body' }, trafficCanvas)),
     el('h2', { class: 'section-title', text: '기업별 최신 주차 요약' }),

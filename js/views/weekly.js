@@ -17,24 +17,28 @@ export async function mount(root, ctx) {
   }
   if (!companies.some((c) => c.company_id === state.companyId)) state.companyId = companies[0].company_id;
 
-  const companySel = el('select', { onChange: (e) => selectCompany(Number(e.target.value)) },
-    ...companies.map((c) => option(String(c.company_id), `${c.name} (${c.company_id})`, c.company_id === state.companyId)));
+  // 기업 전환: 클릭 한 번으로 바로 이동하는 단일 선택 칩
+  const companyBtns = companies.map((c) => el('button', {
+    type: 'button', class: 'company-chip', 'aria-pressed': c.company_id === state.companyId ? 'true' : 'false',
+    onClick: () => { if (c.company_id !== state.companyId) selectCompany(c.company_id); },
+  }, el('span', { class: 'name', text: c.name }), el('span', { class: 'id', text: `#${c.company_id}` })));
+  const companyChips = el('div', { class: 'company-chips single', role: 'group', 'aria-label': '기업 선택' }, ...companyBtns);
   const periodSel = el('select', { onChange: (e) => { state.weeks = Number(e.target.value); load(); } },
     ...PERIODS.map(([w, t]) => option(String(w), t, w === state.weeks)));
   const addBtn = el('button', { type: 'button', class: 'btn primary', text: '행 추가', onClick: () => showAddForm() });
   const importBtn = el('button', { type: 'button', class: 'btn ghost', text: '붙여넣기 가져오기', onClick: () => ctx.navigate('import') });
-  const toolbar = el('div', { class: 'toolbar' }, el('label', {}, '기업', companySel), el('label', {}, '기간', periodSel), addBtn, importBtn);
+  const toolbar = el('div', { class: 'toolbar' }, el('label', {}, '기간', periodSel), addBtn, importBtn);
   const addArea = el('div');
   const tbody = el('tbody');
   const table = el('table', { class: 'grid' },
     el('thead', {}, el('tr', {}, ...['주차', '기간', '총 유저수', '활성 유저수', '사용량', '트래픽', '제공량', '출처', '기록 날짜', '메모', '작업']
       .map((t, i) => el('th', { class: i < 2 || i === 9 ? 'left' : '', text: t })))),
     tbody);
-  root.replaceChildren(el('h2', { text: '주차별 데이터' }), toolbar, addArea, el('div', { class: 'table-wrap sticky-head' }, table));
+  root.replaceChildren(el('h2', { text: '주차별 데이터' }), el('div', { class: 'chip-row' }, el('span', { class: 'hint', text: '기업' }), companyChips), toolbar, addArea, el('div', { class: 'table-wrap sticky-head' }, table));
 
   function selectCompany(id) {
     state.companyId = id;
-    companySel.value = String(id);
+    companyBtns.forEach((b, i) => b.setAttribute('aria-pressed', companies[i].company_id === id ? 'true' : 'false'));
     addArea.replaceChildren();
     ctx.pager.refresh();
     load();

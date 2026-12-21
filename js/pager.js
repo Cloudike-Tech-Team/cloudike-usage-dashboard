@@ -33,7 +33,7 @@ export function createPager({ host, getCurrent, navigate }) {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = `page-nav ${dir < 0 ? 'prev' : 'next'}`;
-    b.innerHTML = `<svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="${CHEVRON[dir]}" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    b.innerHTML = `<svg viewBox="0 0 24 24" width="36" height="36" aria-hidden="true"><path d="${CHEVRON[dir]}" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
     b.addEventListener('click', () => step(dir));
     host.append(b);
     return [b, dir];
