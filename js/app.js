@@ -2,11 +2,12 @@ import { makeDb } from './db.js';
 import { toast, mapDbError } from './ui.js';
 import { createPager } from './pager.js';
 import * as dashboard from './views/dashboard.js';
+import * as anomalies from './views/anomalies.js';
 import * as weekly from './views/weekly.js';
 import * as companies from './views/companies.js';
 import * as importView from './views/import.js';
 
-const VIEWS = { dashboard, weekly, companies, import: importView };
+const VIEWS = { dashboard, anomalies, weekly, companies, import: importView };
 const cfg = window.USAGE_CONFIG || {};
 const $ = (id) => document.getElementById(id);
 

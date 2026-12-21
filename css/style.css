@@ -293,3 +293,14 @@ textarea.paste { min-height: 220px; font-family: ui-monospace, SFMono-Regular, M
 
 /* 대시보드: 기업 전체 해제/선택 */
 .chip-all { min-height: 32px; padding: 4px 12px; font-size: 13px; border-radius: 999px; }
+
+/* 특이사항 */
+.anomaly-list { display: grid; gap: 12px; }
+.anomaly-week { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; }
+.anomaly-week h3 { display: flex; align-items: center; gap: 8px; font-size: 14px; margin: 0 0 6px; }
+.anomaly-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 8px 0; border-top: 1px solid var(--border); font-size: 13px; }
+.anomaly-row:first-of-type { border-top: 0; }
+.anomaly-row .who { display: inline-flex; align-items: center; gap: 7px; font-weight: 600; min-width: 120px; }
+.anomaly-row .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--c, var(--muted)); flex: none; }
+.anomaly-row .nums { color: var(--muted); font-variant-numeric: tabular-nums; }
+.anomaly-row .change { margin-left: auto; color: var(--danger); font-variant-numeric: tabular-nums; }
