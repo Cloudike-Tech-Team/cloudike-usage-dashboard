@@ -2,6 +2,7 @@ name: 주간 사용량 수집
 
 permissions:
   contents: read
+  actions: write   # 아래 keepalive 단계에서 워크플로 enable API 호출용
 
 on:
   schedule:
@@ -22,6 +23,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
+      # 공개 저장소는 60일간 활동이 없으면 예약 실행이 자동으로 꺼진다.
+      # 매 실행마다 이 워크플로를 enable API로 다시 켜서 60일 카운트를 초기화한다(수집 성공 여부와 무관).
+      - name: 예약 실행 유지(keepalive)
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/collect.yml/enable"
+        env:
+          GH_TOKEN: ${{ github.token }}
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
