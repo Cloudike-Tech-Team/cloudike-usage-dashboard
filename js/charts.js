@@ -88,7 +88,8 @@ export function renderLineChart(canvas, series, { unit, colorOf, cycles = [] }) 
             callback: (v, i) => shortWeekLabel(series.labels[i], i > 0 ? series.labels[i - 1] : null) },
         },
         y: {
-          beginAtZero: true, border: { display: false },
+          // 최댓값 위로 여유를 둬 가장 높은 선이 차트 천장(및 "M월" 표시)에 붙지 않도록
+          beginAtZero: true, grace: '12%', border: { display: false },
           grid: { color: grid, drawTicks: false },
           ticks: { color: muted, font: { size: 11 }, padding: 8, maxTicksLimit: 6, callback: (v) => `${nf.format(v)} ${unit}` },
         },
