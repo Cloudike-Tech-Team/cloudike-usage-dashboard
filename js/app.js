@@ -7,7 +7,7 @@ import * as weekly from './views/weekly.js';
 import * as companies from './views/companies.js';
 import * as importView from './views/import.js';
 
-const VIEWS = { dashboard, anomalies, weekly, companies, import: importView };
+const VIEWS = { dashboard, weekly, anomalies, companies, import: importView };
 const cfg = window.USAGE_CONFIG || {};
 const $ = (id) => document.getElementById(id);
 

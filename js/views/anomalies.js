@@ -55,11 +55,11 @@ export async function mount(root, ctx) {
   function itemRow(f) {
     const traffic = f.kind === 'traffic';
     const base = traffic ? `직전 ${LOOKBACK}주 평균` : '지난주';
-    return el('div', { class: 'anomaly-row' },
+    return el('div', { class: `anomaly-row ${f.kind}` },
       el('span', { class: 'who' },
         el('span', { class: 'dot', style: `--c:${colorOf.get(f.companyId) || 'var(--muted)'}` }),
         nameOf.get(f.companyId) || `#${f.companyId}`),
-      el('span', { class: 'badge bad', text: KIND[f.kind] }),
+      el('span', { class: `badge ${traffic ? 'bad' : 'usage'}`, text: KIND[f.kind] }),
       el('span', { class: 'nums', text: `이번 주 ${formatGb(f.current)} / ${base} ${formatGb(f.baseline)}${traffic ? ' (7일 환산)' : ''}` }),
       el('b', { class: 'change', text: `${Math.round(f.change * 100)}%` }));
   }

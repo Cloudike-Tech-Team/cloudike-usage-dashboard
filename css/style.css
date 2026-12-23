@@ -209,6 +209,7 @@ table.grid tr.warn td { background: rgba(255, 180, 29, 0.10); }
 .badge.ok { background: #e6f6ea; color: #1e7b3a; }
 .badge.warn { background: #fff4d6; color: #8a5a00; }
 .badge.bad { background: #fde8e8; color: #a12020; }
+.badge.usage { background: #efe6fb; color: #6a2fb5; }
 .checks { display: flex; flex-wrap: wrap; gap: 6px 14px; }
 .checks label { flex-direction: row; align-items: center; gap: 6px; font-weight: 400; }
 .toast[data-kind="error"] { background: var(--danger); color: #fff; }
@@ -304,3 +305,6 @@ textarea.paste { min-height: 220px; font-family: ui-monospace, SFMono-Regular, M
 .anomaly-row .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--c, var(--muted)); flex: none; }
 .anomaly-row .nums { color: var(--muted); font-variant-numeric: tabular-nums; }
 .anomaly-row .change { margin-left: auto; color: var(--danger); font-variant-numeric: tabular-nums; }
+/* 사용량 급감은 트래픽 급감(빨강)과 구분되게 보라색 */
+.anomaly-row.usage .change { color: #7c3aed; }
+@media (prefers-color-scheme: dark) { .anomaly-row.usage .change { color: #b794f6; } }
