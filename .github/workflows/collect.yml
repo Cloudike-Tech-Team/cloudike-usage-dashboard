@@ -6,7 +6,7 @@ permissions:
 
 on:
   schedule:
-    - cron: '0 0 * * 5'   # 매주 금요일 09:00 KST (UTC 00:00)
+    - cron: '0 20 * * 4'   # 매주 금요일 05:00 KST (UTC 목요일 20:00)
   workflow_dispatch:
     inputs:
       week_start:

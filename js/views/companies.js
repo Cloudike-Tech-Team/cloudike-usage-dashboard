@@ -13,7 +13,7 @@ export async function mount(root, ctx) {
     el('label', {}, '표시 이름', el('input', { name: 'name', type: 'text', required: true, maxlength: '200', placeholder: '예: 가나다 주식회사' })),
     el('button', { type: 'submit', class: 'btn primary', text: '기업 추가' }),
   );
-  const hint = el('p', { class: 'hint' }, '추가한 기업은 다음 금요일 09:00부터 자동 수집됩니다. 즉시 수집은 GitHub Actions → "주간 사용량 수집" → "Run workflow"를 사용하세요. ',
+  const hint = el('p', { class: 'hint' }, '추가한 기업은 다음 금요일 05:00부터 자동 수집됩니다. 즉시 수집은 GitHub Actions → "주간 사용량 수집" → "Run workflow"를 사용하세요. ',
     el('a', { href: 'https://github.com/Cloudike-Tech-Team/cloudike-usage-dashboard/actions/workflows/collect.yml', target: '_blank', rel: 'noopener', text: 'Actions 열기' }));
 
   const table = el('table', { class: 'grid' },

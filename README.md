@@ -29,7 +29,7 @@ Supabase  ── Auth: 이메일/비밀번호 로그인 (가입 금지)
           └─ Postgres: usage_companies / usage_weekly / usage_collection_runs
                        (RLS: authenticated 만 접근, anon 은 전부 차단)
                           ▲
-GitHub Actions (금요일 09:00 KST)
+GitHub Actions (금요일 05:00 KST)
    scripts/collect.mjs ── GOV API (company_usage_summary) 호출
                        └─ service_role key 로 upsert (Actions 시크릿에서만 사용)
 ```
@@ -135,7 +135,7 @@ gh secret list -R $R
 
 ## 4. 자동 수집
 
-- 워크플로: `.github/workflows/collect.yml` ("주간 사용량 수집"). **매주 금요일 09:00 KST** (cron `0 0 * * 5`, UTC 기준).
+- 워크플로: `.github/workflows/collect.yml` ("주간 사용량 수집"). **매주 금요일 05:00 KST** (cron `0 20 * * 4`, UTC 기준 목요일 20:00).
 - 대상 API: `https://api.gov.cloudike.kr/api/1/analytics/company_usage_summary/` (기업마다 `company_id`로 호출). 활성(`is_active`) 기업만 수집하며 기업당 최대 3회 재시도합니다.
 - 결과는 `usage_weekly`에 `source = auto`로 upsert되고(같은 주차는 덮어씀), 실행 이력은 `usage_collection_runs`에 남습니다.
 - 기업을 추가하면 다음 금요일부터 자동 수집됩니다. 즉시 수집하려면 수동 실행을 사용하세요.
