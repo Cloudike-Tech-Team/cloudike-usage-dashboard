@@ -1,10 +1,11 @@
-// GOV API → usage_weekly 행. fetch를 주입받아 테스트 가능. 네트워크·Supabase 호출은 collect.mjs가 담당.
+// Cloudike API(공공·민간 공통) → usage_weekly 행. fetch를 주입받아 테스트 가능. 네트워크·Supabase 호출은 collect.mjs가 담당.
 import { weekLabel } from '../../js/lib/week.js';
 
 const defaultSleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-export function usageRowFromApi(json, { companyId, weekStart, weekLabel: label, collectedAt }) {
+export function usageRowFromApi(json, { companyId, weekStart, weekLabel: label, collectedAt, environment = 'gov' }) {
   return {
+    environment,
     company_id: companyId,
     week_start: weekStart,
     week_label: label,
@@ -45,14 +46,14 @@ export async function fetchCompanyUsage({ fetchFn, apiBase, apiToken, companyId,
   return { ok: false, error: `요청 실패: ${lastError?.message ?? String(lastError)}` };
 }
 
-export async function collectAll({ fetchFn, companies, apiBase, apiToken, weekStart, now = new Date(), retries = 3, sleep = defaultSleep, timeoutMs = 15000 }) {
+export async function collectAll({ fetchFn, companies, apiBase, apiToken, weekStart, environment = 'gov', now = new Date(), retries = 3, sleep = defaultSleep, timeoutMs = 15000 }) {
   const label = weekLabel(weekStart);
   const collectedAt = now.toISOString();
   const results = [];
   for (const c of companies) {
     const r = await fetchCompanyUsage({ fetchFn, apiBase, apiToken, companyId: c.company_id, retries, sleep, timeoutMs });
     results.push(r.ok
-      ? { companyId: c.company_id, name: c.name, ok: true, row: usageRowFromApi(r.json, { companyId: c.company_id, weekStart, weekLabel: label, collectedAt }) }
+      ? { companyId: c.company_id, name: c.name, ok: true, row: usageRowFromApi(r.json, { companyId: c.company_id, weekStart, weekLabel: label, collectedAt, environment }) }
       : { companyId: c.company_id, name: c.name, ok: false, error: r.error });
   }
   const successCount = results.filter((r) => r.ok).length;

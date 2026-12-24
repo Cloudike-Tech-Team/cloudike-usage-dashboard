@@ -9,7 +9,7 @@ const noSleep = async () => {};
 test('usageRowFromApi maps the NRF-5058 response', () => {
   const row = usageRowFromApi(apiJson, { companyId: 7, weekStart: '2026-10-12', weekLabel: '2026년 10월 3주차', collectedAt: '2026-10-16T00:00:00.000Z' });
   assert.deepEqual(row, {
-    company_id: 7, week_start: '2026-10-12', week_label: '2026년 10월 3주차',
+    environment: 'gov', company_id: 7, week_start: '2026-10-12', week_label: '2026년 10월 3주차',
     total_users: 42, active_users: 38, usage_gb: 512.37, traffic_gb: 120.5,
     quota_value: 2, quota_unit: 'TB', quota_gb: 2048, source: 'auto',
     collected_at: '2026-10-16T00:00:00.000Z',
@@ -97,4 +97,11 @@ test('fetchCompanyUsage with repeated AbortError eventually fails as 요청 실�
   assert.equal(r.ok, false);
   assert.equal(calls, 2);
   assert.match(r.error, /요청 실패:/);
+});
+
+test('collectAll stamps rows with the environment (default gov)', async () => {
+  const fetchFn = async () => ({ ok: true, status: 200, json: async () => ({ total_users: 1 }) });
+  const args = { fetchFn, companies: [{ company_id: 3, name: 'A' }], apiBase: 'https://api.cloudike.kr/', apiToken: 't', weekStart: '2026-10-05', sleep: async () => {} };
+  assert.equal((await collectAll(args)).rows[0].environment, 'gov');
+  assert.equal((await collectAll({ ...args, environment: 'private' })).rows[0].environment, 'private');
 });

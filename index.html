@@ -10,7 +10,7 @@
   <!-- 로그인 -->
   <section id="login-view" class="login" hidden>
     <form id="login-form" class="card login-card">
-      <h1>기업 사용량 대시보드</h1>
+      <h1 class="app-title">기업 사용량 대시보드</h1>
       <p class="muted">팀 계정으로 로그인하세요.</p>
       <label>이메일<input id="login-email" type="email" autocomplete="username" required></label>
       <label>비밀번호<input id="login-password" type="password" autocomplete="current-password" required></label>
@@ -22,7 +22,11 @@
   <!-- 메인 -->
   <section id="app-view" hidden>
     <header class="topbar">
-      <h1>기업 사용량 대시보드</h1>
+      <h1 class="app-title">기업 사용량 대시보드</h1>
+      <nav class="servers" id="server-nav" aria-label="서버">
+        <a data-server="gov" href="./">공공</a>
+        <a data-server="private" href="?server=private">민간</a>
+      </nav>
       <nav class="tabs" id="nav">
         <button type="button" class="tab" data-view="dashboard">대시보드</button>
         <button type="button" class="tab" data-view="weekly">주차별 데이터</button>

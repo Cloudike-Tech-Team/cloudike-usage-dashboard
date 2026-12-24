@@ -186,6 +186,9 @@ dialog::backdrop { background: rgba(0, 0, 0, .4); }
 }
 
 /* ── 기업 사용량 대시보드 추가 스타일 ── */
+.servers { display: flex; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; flex-shrink: 0; }
+.servers a { padding: 5px 12px; color: var(--muted); text-decoration: none; font-size: 0.9em; }
+.servers a.active { background: var(--text); color: var(--surface); font-weight: 600; }
 .tabs { display: flex; gap: 4px; margin-left: 16px; }
 .tab { font: inherit; background: transparent; border: 1px solid transparent; border-radius: 6px; padding: 6px 10px; color: var(--muted); cursor: pointer; }
 .tab.active { color: var(--text); border-color: var(--border); background: var(--surface); }

@@ -1,5 +1,6 @@
 import { makeDb } from './db.js';
 import { toast, mapDbError } from './ui.js';
+import { SERVERS, serverFromSearch, serverHref } from './lib/servers.js';
 import { createPager } from './pager.js';
 import * as dashboard from './views/dashboard.js';
 import * as anomalies from './views/anomalies.js';
@@ -11,11 +12,23 @@ const VIEWS = { dashboard, weekly, anomalies, companies, import: importView };
 const cfg = window.USAGE_CONFIG || {};
 const $ = (id) => document.getElementById(id);
 
+// 공공/민간은 주소(?server=private)로 나뉜 별도 페이지다. 전환하면 새로 불러오므로 화면 상태가 섞이지 않는다.
+const server = serverFromSearch(location.search);
+const TITLE = `기업 사용량 대시보드 · ${SERVERS[server].label}`;
+document.title = TITLE;
+document.querySelectorAll('.app-title').forEach((h) => { h.textContent = TITLE; });
+const serverLinks = [...document.querySelectorAll('#server-nav a')];
+const syncServerLinks = (view) => serverLinks.forEach((a) => {
+  a.classList.toggle('active', a.dataset.server === server);
+  a.href = serverHref(a.dataset.server, view);
+});
+syncServerLinks('');
+
 if (!window.supabase || !cfg.SUPABASE_URL || cfg.SUPABASE_URL.includes('YOUR-PROJECT')) {
   $('config-error').hidden = false;
 } else {
   const sb = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
-  const db = makeDb(sb);
+  const db = makeDb(sb, server);
   let user = null;
   let current = null;
   let companyCache = null;
@@ -23,6 +36,7 @@ if (!window.supabase || !cfg.SUPABASE_URL || cfg.SUPABASE_URL.includes('YOUR-PRO
 
   const ctx = {
     db,
+    server,
     toast,
     get user() { return user; },
     navigate,
@@ -41,6 +55,7 @@ if (!window.supabase || !cfg.SUPABASE_URL || cfg.SUPABASE_URL.includes('YOUR-PRO
     if (!VIEWS[name]) name = 'dashboard';
     current = name;
     location.hash = name;
+    syncServerLinks(name);
     document.querySelectorAll('#nav .tab').forEach((b) => b.classList.toggle('active', b.dataset.view === name));
     const root = $('view-root');
     const host = document.createElement('div');

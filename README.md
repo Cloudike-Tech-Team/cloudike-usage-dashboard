@@ -1,7 +1,8 @@
 # 기업 사용량 대시보드
 
-Cloudike GOV 환경의 기업별 주차 사용량(총 유저수, 활성 유저수, 사용량 GB, 트래픽 GB, 제공량)을 보고, 과거 데이터를 편집하며, 추이를 그래프로 확인하는 정적 웹사이트입니다.
-화면은 GitHub Pages에서 호스팅하고, 데이터는 Supabase(Postgres)에 저장하며, 매주 금요일 GitHub Actions가 GOV API에서 값을 자동 수집합니다.
+Cloudike 공공(GOV)·민간 서버의 기업별 주차 사용량(총 유저수, 활성 유저수, 사용량 GB, 트래픽 GB, 제공량)을 보고, 과거 데이터를 편집하며, 추이를 그래프로 확인하는 정적 웹사이트입니다.
+화면은 GitHub Pages에서 호스팅하고, 데이터는 Supabase(Postgres)에 저장하며, 매주 금요일 GitHub Actions가 두 서버의 API에서 값을 자동 수집합니다.
+공공과 민간은 따로 관리합니다: 상단의 **공공 / 민간** 전환으로 페이지를 오가며(민간은 주소에 `?server=private`), 기업 목록·주차 데이터·수집 이력이 서버별로 분리됩니다.
 
 ```
 cloudike-usage-dashboard/
@@ -130,13 +131,15 @@ gh secret list -R $R
 |---|---|---|
 | `CLOUDIKE_API_BASE` | 변수 | GOV API 주소 `https://api.gov.cloudike.kr` |
 | `SUPABASE_URL` | 변수 | Supabase Project URL |
+| `CLOUDIKE_PRIVATE_API_BASE` | 변수(선택) | 민간 API 주소. 없으면 `https://api.cloudike.kr` |
+| `CLOUDIKE_PRIVATE_API_TOKEN` | 시크릿(선택) | 민간 서버 `analytics.api_token`. 없으면 `CLOUDIKE_API_TOKEN`을 그대로 사용 |
 | `CLOUDIKE_API_TOKEN` | 시크릿 | 백엔드 `analytics.api_token` 값 (GOV 환경) |
 | `SUPABASE_SERVICE_ROLE_KEY` | 시크릿 | 수집기가 RLS를 우회해 쓰기 위한 키 |
 
 ## 4. 자동 수집
 
 - 워크플로: `.github/workflows/collect.yml` ("주간 사용량 수집"). **매주 금요일 05:00 KST** (cron `0 20 * * 4`, UTC 기준 목요일 20:00).
-- 대상 API: `https://api.gov.cloudike.kr/api/1/analytics/company_usage_summary/` (기업마다 `company_id`로 호출). 활성(`is_active`) 기업만 수집하며 기업당 최대 3회 재시도합니다.
+- 대상 API: 공공 `https://api.gov.cloudike.kr`, 민간 `https://api.cloudike.kr` 의 `/api/1/analytics/company_usage_summary/`. 한 번 실행에 공공 → 민간 순서로 각각 수집하며, 한쪽이 실패해도 다른 쪽은 수집합니다. 수집 이력도 서버별로 남습니다. (기업마다 `company_id`로 호출). 활성(`is_active`) 기업만 수집하며 기업당 최대 3회 재시도합니다.
 - 결과는 `usage_weekly`에 `source = auto`로 upsert되고(같은 주차는 덮어씀), 실행 이력은 `usage_collection_runs`에 남습니다.
 - 기업을 추가하면 다음 금요일부터 자동 수집됩니다. 즉시 수집하려면 수동 실행을 사용하세요.
 

@@ -33,11 +33,24 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
-      - name: 수집 실행
+      - name: 수집 실행 (공공 GOV)
         run: node scripts/collect.mjs
         env:
+          ENVIRONMENT: gov
           CLOUDIKE_API_BASE: ${{ vars.CLOUDIKE_API_BASE }}
           CLOUDIKE_API_TOKEN: ${{ secrets.CLOUDIKE_API_TOKEN }}
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          WEEK_START: ${{ inputs.week_start }}
+          TRIGGER: ${{ github.event_name }}
+      # 공공 수집이 실패해도 민간은 따로 수집한다. 민간 전용 토큰이 없으면 공공 토큰을 쓴다.
+      - name: 수집 실행 (민간)
+        if: ${{ !cancelled() }}
+        run: node scripts/collect.mjs
+        env:
+          ENVIRONMENT: private
+          CLOUDIKE_API_BASE: ${{ vars.CLOUDIKE_PRIVATE_API_BASE || 'https://api.cloudike.kr' }}
+          CLOUDIKE_API_TOKEN: ${{ secrets.CLOUDIKE_PRIVATE_API_TOKEN || secrets.CLOUDIKE_API_TOKEN }}
           SUPABASE_URL: ${{ vars.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           WEEK_START: ${{ inputs.week_start }}
