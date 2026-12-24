@@ -186,10 +186,14 @@ dialog::backdrop { background: rgba(0, 0, 0, .4); }
 }
 
 /* ── 기업 사용량 대시보드 추가 스타일 ── */
-.servers { display: flex; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; flex-shrink: 0; }
-.servers a { padding: 5px 12px; color: var(--muted); text-decoration: none; font-size: 0.9em; }
-.servers a.active { background: var(--text); color: var(--surface); font-weight: 600; }
-.tabs { display: flex; gap: 4px; margin-left: 16px; }
+/* 상단: 제목 + 서버 전환(왼쪽) · 메뉴(가운데) · 계정(오른쪽). 좁으면 줄바꿈 */
+.topbar { justify-content: flex-start; flex-wrap: wrap; gap: 10px 16px; }
+.topbar h1 { white-space: nowrap; }
+.servers { display: flex; gap: 4px; padding: 4px; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; flex-shrink: 0; }
+.servers a { min-width: 76px; padding: 8px 20px; border-radius: 7px; text-align: center; color: var(--muted); text-decoration: none; font-size: 15px; font-weight: 600; }
+.servers a:hover { color: var(--text); }
+.servers a.active { background: var(--primary); color: var(--primary-text); }
+.tabs { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 auto; max-width: 100%; }
 .tab { font: inherit; background: transparent; border: 1px solid transparent; border-radius: 6px; padding: 6px 10px; color: var(--muted); cursor: pointer; }
 .tab.active { color: var(--text); border-color: var(--border); background: var(--surface); }
 .content { padding: 16px; max-width: 1400px; margin: 0 auto; display: grid; gap: 16px; }
